@@ -1,7 +1,7 @@
-- **PO (Purchase Order):** Purchase Order is a document that contians the inventory list send from the wearhouse to the suppliers
+- **PO (Purchase Order):** The purchasing team sends the PO to the supplier: "make A products in B quantities and ship them to warehouse C." The warehouse doesn't send it; it receives the goods the PO paid for. .
 - **Image:** Docker Image contains sepecific configuration that can be loaded into a Container for execuation
 - **Container:** Docker Container execute and Docker Image. It resreves it's own memory for each image.
-- **Volume:** Database volume is the storage used for saved data
+- **Volume:** Database volume is the storage used for saved data and it survives when the container is deleted, so we can replace or upgrade the database container without losing data
 - **WSL2:** Window Subsystem for Linx version 2. Windows needs this to run Docker whihc is linx based.
 - **Repository:** Sharable Storage system for the code commits
 - **Commit:** Snapshot in time of staged code

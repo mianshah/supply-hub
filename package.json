@@ -1,0 +1,10 @@
+{
+  "name": "supply-hub",
+  "private": true,
+  "description": "Adidas Supply Hub: purchase orders between planners, suppliers and warehouses",
+  "type": "module",
+  "packageManager": "pnpm@12.27.0",
+  "engines": {
+    "node": ">=26"
+  }
+}
