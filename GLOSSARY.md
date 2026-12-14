@@ -1,11 +1,11 @@
 - **PO (Purchase Order):** The purchasing team sends the PO to the supplier: "make A products in B quantities and ship them to warehouse C." The warehouse doesn't send it; it receives the goods the PO paid for. .
 - **Image:** Docker Image contains sepecific configuration that can be loaded into a Container for execuation
-- **Container:** Docker Container execute and Docker Image. It resreves it's own memory for each image.
+- **Container:** Docker Container execute and a Docker image, whj because it provides it's onw executation enviornment without the need for installing.
 - **Volume:** Database volume is the storage used for saved data and it survives when the container is deleted, so we can replace or upgrade the database container without losing data
-- **WSL2:** Window Subsystem for Linx version 2. Windows needs this to run Docker whihc is linx based.
-- **Repository:** Sharable Storage system for the code commits
-- **Commit:** Snapshot in time of staged code
-- **.gitignore:** Git file that prevents noted items from committing
+- **WSL2:** Window Subsystem for Linx version 2 why because Windows needs this to run Docker which is linx based.
+- **Repository:** Sharable Storage system for the code commits why because it allows the same code base be used accorss different users and updated without requiring to physical copy-paste files and settings.
+- **Commit:** Snapshot in time of staged code why because it actually creates a history and preservers a snapshot, the actual action of creating.
+- **.gitignore:** Git file that prevents noted items from committing why because senstive infomration cannot be exposed in code and also not every file and folder needs to be pushed to respository and eventually to deployment
 - **packages:** could mean three different things:
 - - any folder with a package.json;
 - - a library downloaded from the npm registry;
