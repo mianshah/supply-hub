@@ -1,8 +1,8 @@
-- **PO (Purchase Order):** Purchase order number
-- **Image:** Docker Image file
-- **Container:** Docker Container
-- **Volume:** Desk Drive
-- **WSL2:** Window Subsystem for Linx version 2
+- **PO (Purchase Order):** Purchase Order is a document that contians the inventory list send from the wearhouse to the suppliers
+- **Image:** Docker Image contains sepecific configuration that can be loaded into a Container for execuation
+- **Container:** Docker Container execute and Docker Image. It resreves it's own memory for each image.
+- **Volume:** Database volume is the storage used for saved data
+- **WSL2:** Window Subsystem for Linx version 2. Windows needs this to run Docker whihc is linx based.
 - **Repository:** Sharable Storage system for the code commits
 - **Commit:** Snapshot in time of staged code
 - **.gitignore:** Git file that prevents noted items from committing
