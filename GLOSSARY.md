@@ -1,0 +1,8 @@
+- **PO (Purchase Order):** Purchase order number
+- **Image:** Docker Image file
+- **Container:** Docker Container
+- **Volume:** Desk Drive
+- **WSL2:** Window Subsystem for Linx version 2
+- **Repository:** Sharable Storage system for the code commits
+- **Commit:** Snapshot in time of staged code
+- **.gitignore:** Git file that prevents noted items from committing

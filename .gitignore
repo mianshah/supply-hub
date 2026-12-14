@@ -1,0 +1,21 @@
+# Downloaded libraries. Anyone can re-create them with "pnpm install",
+# and they're hundreds of megabytes, so they never go in Git.
+node_modules/
+
+# Build output. Generated from our source code, so storing it only causes conflicts.
+dist/
+
+# Turborepo's local cache (you'll meet Turborepo tomorrow).
+.turbo/
+
+# Secrets: real passwords and keys stay on your machine only.
+.env
+.env.*
+# The "!" means "except this one". .env.example holds FAKE values,
+# so teammates can see which settings exist without seeing real secrets.
+!.env.example
+
+# Log files and clutter that Windows and macOS create in folders.
+*.log
+Thumbs.db
+.DS_Store
