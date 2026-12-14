@@ -1,0 +1,10 @@
+# Where the workspace packages live.
+# pnpm treats every folder that matches these patterns AND has its own
+# package.json as a package it can link to the others.
+packages:
+  - "apps/*"       # runnable programs: api, web, worker (created on later days)
+  - "packages/*"   # code the apps import: shared definitions, database access
+
+# Turn the "engines" check in package.json from a warning into a hard stop.
+# Wrong Node version = the install fails immediately, on every machine and in CI.
+engineStrict: true
