@@ -6,3 +6,7 @@
 - **Repository:** Sharable Storage system for the code commits
 - **Commit:** Snapshot in time of staged code
 - **.gitignore:** Git file that prevents noted items from committing
+- **packages:** could mean three different things:
+- - any folder with a package.json;
+- - a library downloaded from the npm registry;
+- - our packages/ folder of shared code.
