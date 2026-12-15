@@ -3,6 +3,6 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "build": "echo building contracts"
+    "build": "echo building contracts v2"
   }
 }

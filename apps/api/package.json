@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "build": "echo building api"
+    "build": "echo building api v2"
   },
   "dependencies": {
     "@supply-hub/contracts": "workspace:*"

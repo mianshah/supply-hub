@@ -10,3 +10,6 @@
 - - any folder with a package.json;
 - - a library downloaded from the npm registry;
 - - our packages/ folder of shared code.
+- **Bounded context:** Isolated by domain and only accessible by a public api why cose direct access and manipulation of one domain data can get out of sysnc or over written
+- **Turborepo:** It's a package manager why because it let run packages in specific order and dependencies, it also provides cache for the same repeat buils
+- **Cache hit / cache miss:** Build from cache or no chache used why because turborepo caches buils and if it finds same hash in cache as the current buid then it just picks the dist folder from cache and it's called a hit if no hash present or it's different then it skips cache and that's called cache miss.
