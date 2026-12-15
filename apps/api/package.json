@@ -1,0 +1,11 @@
+{
+  "name": "@supply-hub/api",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build": "echo building api"
+  },
+  "dependencies": {
+    "@supply-hub/contracts": "workspace:*"
+  }
+}

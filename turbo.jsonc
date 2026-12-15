@@ -1,0 +1,12 @@
+{
+  // Lets VS Code autocomplete and check this file
+  "$schema": "https://turborepo.dev/schema.json",
+  "tasks": {
+    "build": {
+      // "^build" = before building a package, build every package it depends on
+      "dependsOn": ["^build"],
+      // Files to save in the cache and restore on a cache hit
+      "outputs": ["dist/**"]
+    }
+  }
+}
