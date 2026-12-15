@@ -1,8 +1,5 @@
 # Orders
 
-- **Owns:** ... <!-- the data only this context may write -->
-  Wearhouse, Inventory, stock ledger , reciepets
-- **Does NOT own:** ... <!-- things it must ask another context for -->
-  PO, PO Status, SKU
-- **Others reach it via:** ... <!-- e.g. "public functions in index.ts" -->
-  ordres.getWearhouse, orders.GetSockLedger, order.getReciepets
+- **Owns:** PO, PO lines, PO Status, ASN
+- **Does NOT own:** SKU, Iventory, receipts
+- **Others reach it via:** orders.getOrderStatus(po), ordres.getASN(asn_no), orders.getUserOrders(user_id)

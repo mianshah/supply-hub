@@ -5,4 +5,4 @@
 - **Does NOT own:** ... <!-- things it must ask another context for -->
   PO, Iventory
 - **Others reach it via:** ... <!-- e.g. "public functions in index.ts" -->
-  catalog.getSKU, catalog.getProducts, cataglo.getSupplier
+  catalog.getSKU(sku_id), catalog.getProducts(status), cataglo.getSupplier(region)
