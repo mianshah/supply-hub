@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "build": "echo building contracts v2"
-  }
+    "build": "tsc"
+  },
+  "type": "module"
 }
