@@ -8,7 +8,8 @@
     "node": ">=26"
   },
   "devDependencies": {
-    "turbo": "^2.11.14"
+    "turbo": "^2.11.14",
+    "typescript": "^7.0.2"
   },
   "scripts": {
     "build": "turbo run build"

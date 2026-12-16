@@ -1,0 +1,15 @@
+{
+    "compilerOptions":{
+        //safety
+        "strict": true, //turn on null checks 
+        "noUncheckedIndexedAccess":true, // a.x[0] || undefined, need to handle empty arrays
+        
+        //what javascript comes out
+        "target": "esnext", //output js as-is modern 
+        "module": "nodenext", //follow node import/export rules 
+
+        //sharing types between packages 
+        "declaration": true, //emit .d.ts file types to api can see types not jsut js files 
+        "skipLibCheck": true //skip checking type files inside node_modules
+    }
+}
