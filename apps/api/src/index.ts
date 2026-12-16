@@ -1,20 +1,24 @@
-import {
-  PurchaseOrderLineSchema,
-  type PurchaseOrderLine,
-} from "@supply-hub/contracts"; // the shared contract
-// "type" in the import = import only the TYPE; tsc erases it, so nothing extra lands in the .js
+import { CreatePurchaseOrderSchema } from "@supply-hub/contracts";
 
-// Pretend this text just arrived from a supplier's system (a real request body arrives on Day 9).
-const body: unknown = JSON.parse('{"sku":"SHOE-42","quantity":10}'); // unknown = untrusted: TS blocks all use until checked
+const samples: unknown[] = [
+  // pretend "create PO" requests from planners; unknown = untrusted
+  {
+    supplierId: "3f2a6c1e-8b4d-4c3a-9f1e-2b7d5a9c0e11",
+    expectedDelivery: "2027-02-15",
+    lines: [{ sku: "SHOE-42", quantity: 10 }],
+    status: "received",
+  }, // sneaky extra field
+  { supplierId: "not-a-uuid", expectedDelivery: "15/02/2027", lines: [] },
+];
 
-const result = PurchaseOrderLineSchema.safeParse(body); // the guard at the door
-if (!result.success) {
-  // the reject path: in the real API this becomes a 400 Bad Request response
-  console.log(
-    "400 Bad Request:",
-    result.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`),
-  );
-} else {
-  const line: PurchaseOrderLine = result.data; // narrowed: TS now knows the exact shape
-  console.log("Accepted:", line.sku, "x", line.quantity);
+for (const body of samples) {
+  const result = CreatePurchaseOrderSchema.safeParse(body);
+  if (!result.success) {
+    console.log(
+      "400 Bad Request:",
+      result.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`),
+    );
+  } else {
+    console.log("Accepted:", JSON.stringify(result.data)); // print exactly what our code would receive
+  }
 }

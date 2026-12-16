@@ -13,3 +13,6 @@
 - **Bounded context:** Isolated by domain and only accessible by a public api why cose direct access and manipulation of one domain data can get out of sysnc or over written
 - **Turborepo:** Turborepo is task runner; we use it so that depenedencies build first and cache the build output for fast reuse in future.
 - **Cache hit / cache miss:** Build from cache or no chache used why because turborepo caches buils and if it finds same hash in cache as the current buid then it just picks the dist folder from cache and it's called a hit if no hash present or it's different then it skips cache and that's called cache miss.
+- **Schema(Zod):** a runtime object that describes the shape of data and checks real values against it; we use it so that bad data is rejected while the app runs (TypeScript types vanish by then), and so web and api get their TypeScript type from the same source (z.infer).
+- **Type narrowing:** Type narrowing is TypeScript shrinking a value's possible types after a check (like if (!po) or if (result.success)); we use it so that code after the check can use the value safely.
+- **unknown type:** unknown is the type for untrusted outside data that TypeScript won't let you use at all until it's checked; we use it so that request bodies must pass Zod before any code touches them .
