@@ -27,3 +27,6 @@ yarn.lock
 # Claude Code: personal settings/permissions for this machine only.
 # The shared .claude/ commands ARE committed; this one file is not.
 .claude/settings.local.json
+
+# Editor: personal VS Code settings, not part of the project
+.vscode/

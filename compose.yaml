@@ -1,0 +1,32 @@
+# compose.yaml
+# Describe Supply Hub's local containers. `docerk compose up` read this fie,
+# so everyone (and CI later) gets the same database setup.
+services:
+  # Service image. Other containers in this compose project read it at host "db"
+  db:
+    # Official image, pinned to major 19 so a future Postgres 20 cannot start on 19 data files
+    image: postgres:19
+    # Fixed name so `docker exec supply-hub-db ...` always works.
+    container_name: supply-hub-db
+    # Load POSTGRES_USER / PASSWORD / DB from .evn (secretes stay out of git: constitution principel 1)
+    env_file: .env
+    ports:
+      # host-address:host-port:container-port. 127.0.0.1 = only this PC can connect
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # Postgres 18+ writes to /var/lib/postgresql/<major>/docker, so mount ONE level up.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      # pg_isready ask server "are you accepting connections?" (exit code 0 = yes).
+      # $$ tells Compose "don't fill this in yourself"; the shell inside the container
+      # fills it in from the env vars it got though env_file
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s # check every 5 seconds
+      timeout: 3s # one check fails if it takes longer than 3 seconds
+      retries: 10 # after 10 failed checks in a row, marke the container unhealthy
+    # Restart after a crash or a PC reboot, but not after you stop it yourself.
+    restart: unless-stopped
+
+# Named volumes are declared here so Compose creates them once and resues them.
+volumes:
+  pgdata:
