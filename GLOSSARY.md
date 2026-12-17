@@ -16,3 +16,6 @@
 - **Schema(Zod):** a runtime object that describes the shape of data and checks real values against it; we use it so that bad data is rejected while the app runs (TypeScript types vanish by then), and so web and api get their TypeScript type from the same source (z.infer).
 - **Type narrowing:** Type narrowing is TypeScript shrinking a value's possible types after a check (like if (!po) or if (result.success)); we use it so that code after the check can use the value safely.
 - **unknown type:** unknown is the type for untrusted outside data that TypeScript won't let you use at all until it's checked; we use it so that request bodies must pass Zod before any code touches them .
+- **Docker Compose:** Docker compose is used to define configuration for containers witha docerk-compose.yaml file because it helps avoid writting longer commonds using docker
+- **Published port:** Published port is a like a door into the docker container because docker uses private network and accessing a service like postgres requires accessing a specific port. Published port allows accessing the private network and then maped server port on local machine
+- **Healthcheck:** use to check the up and running state of a service like docker or in apis. It tells if a service is active and ready to recieve outside requests and interactions
