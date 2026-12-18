@@ -31,7 +31,7 @@ create table purchase_orders(
 --Purchase Order Lines contains info on PO and Prodcuts. Many PO can have many items 
 create table po_lines(
     id uuid PRIMARY KEY DEFAULT uuidv7(),
-    purchase_order_id uuid references purchase_orders(id),
+    purchase_order_id uuid not null references purchase_orders(id),
     product_id uuid not null references products(id),
     quantity integer not null check(quantity > 0),
     created_at timestamptz NOT NULL DEFAULT now());
