@@ -30,3 +30,5 @@ yarn.lock
 
 # Editor: personal VS Code settings, not part of the project
 .vscode/
+# Generated Prisma Client: rebuilt by "prisma generate" from schema.prisma, so committing it would only cause conflicts
+packages/db/src/generated/

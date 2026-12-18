@@ -1,0 +1,14 @@
+// packages/db/prisma/schema.prisma
+// The single source of truth for our tables. migrate dev turns it into SQL; generate turns it into TypeScript.
+
+// Which code to generate. "prisma-client" is the Prisma 7 generator;
+// output is required and says where the generated client is written
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// Which kind of database. The URL itself comes from prisma.config.ts
+datasource db {
+  provider = "postgresql"
+}

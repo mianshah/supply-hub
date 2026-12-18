@@ -7,4 +7,7 @@ packages:
 
 # Turn the "engines" check in package.json from a warning into a hard stop.
 # Wrong Node version = the install fails immediately, on every machine and in CI.
+allowBuilds:
+  "@prisma/engines": true
+  prisma: true
 engineStrict: true
