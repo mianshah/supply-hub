@@ -1,14 +1,126 @@
 // packages/db/prisma/schema.prisma
-// The single source of truth for our tables. migrate dev turns it into SQL; generate turns it into TypeScript.
+// Source of truth for the Supply Hub tables. Created by "db pull" from db/model-draft.sql, then cleaned up.
+// Naming rule: PascalCase singular models + camelCase fields for TypeScript; @@map/@map keep snake_case in Postgres.
 
-// Which code to generate. "prisma-client" is the Prisma 7 generator;
-// output is required and says where the generated client is written
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
 }
 
-// Which kind of database. The URL itself comes from prisma.config.ts
 datasource db {
   provider = "postgresql"
+}
+
+/// The same 6 values as the Zod enum in packages/contracts. Becomes a real Postgres enum type,
+/// so the database rejects any other value, and TypeScript only allows these 6.
+enum PoStatus {
+  draft
+  submitted
+  confirmed
+  shipped
+  received
+  cancelled
+
+  @@map("po_status")
+}
+
+/// Why stock changed. A fixed list, so audits and reports can group by reason.
+enum StockReason {
+  received
+  adjustment
+
+  @@map("stock_reason")
+}
+
+// ---------- Catalog ----------
+
+model Supplier {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  name      String
+  code      String   @unique
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  purchaseOrders PurchaseOrder[]
+
+  @@map("suppliers")
+}
+
+model Warehouse {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  code      String   @unique
+  name      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  purchaseOrders PurchaseOrder[]
+  stockEntries   StockLedgerEntry[]
+
+  @@map("warehouses")
+}
+
+model Product {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  sku       String   @unique
+  name      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  poLines      PoLine[]
+  stockEntries StockLedgerEntry[]
+
+  @@map("products")
+}
+
+// ---------- Orders ----------
+
+model PurchaseOrder {
+  id               String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  supplierId       String   @map("supplier_id") @db.Uuid
+  warehouseId      String   @map("warehouse_id") @db.Uuid
+  status           PoStatus @default(draft)
+  expectedDelivery DateTime @map("expected_delivery") @db.Date
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  /// Restrict: a supplier that still has POs can't be deleted (never cascade on business records)
+  supplier  Supplier  @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  warehouse Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  lines     PoLine[]
+
+  @@map("purchase_orders")
+}
+
+model PoLine {
+  id              String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  purchaseOrderId String   @map("purchase_order_id") @db.Uuid
+  productId       String   @map("product_id") @db.Uuid
+  /// CHECK (quantity > 0) is added by hand in the migration SQL: Prisma can't express it
+  quantity        Int
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  purchaseOrder PurchaseOrder      @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+  product       Product            @relation(fields: [productId], references: [id], onDelete: Restrict)
+  stockEntries  StockLedgerEntry[]
+
+  @@map("po_lines")
+}
+
+// ---------- Inventory ----------
+
+/// One row = one stock movement. Append-only: rows are added, never updated.
+model StockLedgerEntry {
+  id             String      @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  warehouseId    String      @map("warehouse_id") @db.Uuid
+  productId      String      @map("product_id") @db.Uuid
+  /// CHECK (quantity_change <> 0) is added by hand in the migration SQL
+  quantityChange Int         @map("quantity_change")
+  reason         StockReason
+  /// Nullable on purpose: adjustments (damaged goods, recounts) come from no PO line
+  poLineId       String?     @map("po_line_id") @db.Uuid
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  warehouse Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Restrict)
+  /// Restrict written out on purpose: for an optional link, Prisma's default is SetNull,
+  /// which would silently erase which PO line a receipt came from if the line were deleted
+  poLine    PoLine?   @relation(fields: [poLineId], references: [id], onDelete: Restrict)
+
+  @@map("stock_ledger")
 }
