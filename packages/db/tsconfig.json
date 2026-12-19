@@ -1,0 +1,12 @@
+{
+  // Inherit the project-wide strict rules so db follows the same rules as every package
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Source lives in src/ (our client.ts plus the generated Prisma Client)
+    "rootDir": "src",
+    // Compiled output goes to dist/ (ignored by git, cached by Turbo)
+    "outDir": "dist"
+  },
+  // Only type-check src/; prisma.config.ts is run by the Prisma CLI, not by our app
+  "include": ["src"]
+}

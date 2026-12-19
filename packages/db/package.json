@@ -5,7 +5,8 @@
   "scripts": {
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
-    "db:status": "prisma migrate status"
+    "db:status": "prisma migrate status",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "dotenv": "^18.0.10",
