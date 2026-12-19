@@ -6,11 +6,13 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:status": "prisma migrate status",
+    "db:try": "tsx --env-file=../../.env scripts/try-client.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "dotenv": "^18.0.10",
-    "prisma": "^7.10.1"
+    "prisma": "^7.10.1",
+    "tsx": "^4.23.16"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
