@@ -9,5 +9,6 @@ packages:
 # Wrong Node version = the install fails immediately, on every machine and in CI.
 allowBuilds:
   "@prisma/engines": true
+  esbuild: true
   prisma: true
 engineStrict: true
