@@ -25,4 +25,4 @@
 - **Enum (in Postgres and in Prisma):** List of provided values that resticts the column selections to Postgres rejects any other value (typos like 'recieved'), and TypeScript gets the exact list
 - **Driver adapter (@prisma/adapter-pg):** It's the bridge between Prisma Client and the Postgres driver library (pg). Prisma 7 needs one to reach any database. Why: Prisma Client stays small, and the actual connection is handled by the standard Postgres driver
 - **RLS:** is Row Level Security; we use it so that implement security policy allowing certain operations who can with what type of role".
-- **GRANT:** is the table permission; we use it so that allow certain operation on the table per badge ".
+- **GRANT:** is the table permission; we use it so that allow certain operation on the table Postgres role.
