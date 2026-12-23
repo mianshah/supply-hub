@@ -9,12 +9,12 @@ import { PrismaClient } from "./generated/prisma/client.js";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 // Read the database address from the environment, never from code (constitution principle 1: secrets out of code).
-const connectionString = process.env.DATABASE_URL;
-
+//Log in a app_user(cannot pass RLS policies), NOT as admin(superuser can pass RLS policies)
+const connectionString = process.env.APP_DATABASE_URL;
 // Fail fast with a clear message if .env wasn't loaded, instead of a confusing connection error later.
 if (!connectionString) {
   throw new Error(
-    "DATABASE_URL is not set. Load the root .env before importing the db client.",
+    "APP_DATABASE_URL is not set. Load the root .env before importing the db client.",
   );
 }
 
