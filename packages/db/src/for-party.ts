@@ -33,3 +33,22 @@ export function forParty(party: Party) {
     },
   });
 }
+
+// The type of "tx": Prisma's client inside one transaction. We copy the type from Prisma,
+// so it stays right after an upgrade
+type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
+// withParty(): like forParty(), but for SEVERAL queries that must succeed or fail together.
+// work = your steps, as a function. T = whatever your steps return
+export function withParty<T>(party: Party, work: (tx: Tx) => Promise<T>) {
+  // Same rule as in forParty(): a planner has no id, so use a blank
+  const partyId = party.type === "planner" ? "" : party.id;
+  // The function form of $transaction: end of the function = COMMIT, an error = ROLLBACK
+  return prisma.$transaction(async (tx) => {
+    // Badge part 1, on tx: the badge must be in the same transaction as the steps
+    await tx.$executeRaw`SELECT set_config('app.party_type', ${party.type}, true)`;
+    // Badge part 2: which supplier or warehouse exactly
+    await tx.$executeRaw`SELECT set_config('app.party_id', ${partyId}, true)`;
+    // Now run your steps. The policies already know who is asking
+    return work(tx);
+  });
+}

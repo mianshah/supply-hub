@@ -7,6 +7,7 @@
     "db:migrate": "prisma migrate dev",
     "db:status": "prisma migrate status",
     "db:try": "tsx --env-file=../../.env scripts/try-client.ts",
+    "db:receive": "tsx --env-file=../../.env scripts/try-receive.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

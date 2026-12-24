@@ -76,13 +76,15 @@ model PurchaseOrder {
   supplierId       String   @map("supplier_id") @db.Uuid
   warehouseId      String   @map("warehouse_id") @db.Uuid
   status           PoStatus @default(draft)
+  version          Int      @default(1)
   expectedDelivery DateTime @map("expected_delivery") @db.Date
   createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   /// Restrict: a supplier that still has POs can't be deleted (never cascade on business records)
-  supplier  Supplier  @relation(fields: [supplierId], references: [id], onDelete: Restrict)
-  warehouse Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
-  lines     PoLine[]
+  supplier       Supplier        @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  warehouse      Warehouse       @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  lines          PoLine[]
+  receiptTickets ReceiptTicket[]
 
   @@index([supplierId]) // "POs of this supplier" + the Restrict check when deleting a supplier
   @@index([warehouseId]) // "POs arriving at this warehouse" + Restrict check
@@ -130,4 +132,20 @@ model StockLedgerEntry {
   @@index([productId]) // product alone can't use the composite index (phone-book rule)
   @@index([poLineId]) // "what was received for this PO line" + Restrict check
   @@map("stock_ledger")
+}
+
+/// One row = one "receive" request that was already handled. The same ticket twice = the same click
+model ReceiptTicket {
+  /// Which order the ticket is for
+  purchaseOrderId String        @map("purchase_order_id") @db.Uuid
+  /// Made by the caller, and sent again unchanged when the caller retries
+  ticket          String        @db.Uuid
+  /// When it was handled, for finding out later what happened
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  /// The order must exist. Restrict: a PO with tickets can't be deleted
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+
+  /// The pair is the primary key, so it must be unique: this is what stops the repeat
+  @@id([purchaseOrderId, ticket])
+  @@map("receipt_tickets")
 }
