@@ -3,18 +3,25 @@ import type { NextFunction, Request, Response } from "express";
 import { ApiError } from "../api-error.js";
 import { isDuplicate } from "@supply-hub/db";
 
+// Decides which answer fits. It asks from top to bottom, and the first match wins
 function toApiError(error: unknown): ApiError {
+  // We threw it ourselves, so it already knows its code
   if (error instanceof ApiError) return error;
 
+  // express.json() puts this word on the error when it can't read the body: the caller must fix it
   if ((error as { type?: string }).type === "entity.parse.failed") {
     return new ApiError(400, "The Payload is not valid JSON!");
   }
 
+  // The data is fine, but we have it already. Not a 400, or the caller looks for a mistake in the data
   if (isDuplicate(error)) return new ApiError(409, "This already exists");
 
+  // Nobody recognised it, so it's our own fault. No details, because they could be secret
   return new ApiError(500, "Something went wrong on our side");
 }
 
+// The only place that turns an error into an answer, so every error looks the same.
+// Express knows it's for errors because it has FOUR arguments, so next must stay, even if we don't use it
 export function errorHandler(
   error: unknown,
   req: Request,
@@ -23,7 +30,9 @@ export function errorHandler(
 ) {
   const answer = toApiError(error);
 
+  // Only our own problems: write the real error in our window, with the number in front so we can find it
   if (answer.status >= 500) console.error(res.locals.requestId, error);
+  // problem+json is the standard shape for errors, so other teams already know how to read it
   res.status(answer.status).type("application/problem+json").json({
     status: answer.status,
     title: STATUS_CODES[answer.status],

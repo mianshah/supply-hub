@@ -1,7 +1,7 @@
 import express, { type Express } from "express";
 import { requestId } from "./middleware/request-id.js";
 import { validateBody } from "./middleware/validate-body.js";
-import { pingDatabase, forParty } from "@supply-hub/db";
+import { pingDatabase } from "@supply-hub/db";
 import { ApiError } from "./api-error.js";
 import {
   CreatePurchaseOrderSchema,
@@ -11,8 +11,10 @@ import { errorHandler } from "./middleware/error-handler.js";
 
 export const app: Express = express();
 
+// First, so that every request has a number, even one that fails in the next line
 app.use(requestId);
 
+// The body arrives as text. This makes it an object: req.body
 app.use(express.json());
 
 app.get("/health", async (req, res) => {
@@ -31,6 +33,7 @@ app.get("/health", async (req, res) => {
   }
 });
 
+// The check stands in front of the route, so wrong data never gets here. Saving comes on Day 6
 app.post(
   "/purchase-orders",
   validateBody(CreatePurchaseOrderSchema),
@@ -40,8 +43,10 @@ app.post(
   },
 );
 
+// No route wanted this request, so it doesn't exist. Must stand below all routes
 app.use((req) => {
   throw new ApiError(404, `There is nothing at ${req.method} ${req.path}`);
 });
 
+// Always last: an error only travels down, so this must stand below everything that can throw
 app.use(errorHandler);
