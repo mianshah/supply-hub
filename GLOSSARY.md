@@ -31,3 +31,14 @@
 - **Optimistic concurrency (version column):** every row has a version number that goes up on each change, and an update only works if the number is still the one you saw; we use it so that two people changing the same order cannot silently overwrite each other. An old number gives 0 changed rows, not an error, so our code must check for it.
 - **Idempotency key (our "ticket"):** a unique id made once per click and sent again unchanged on a retry; we use it so that a double click or a repeated request does the job only once.
 - **withParty():** our own function that opens one transaction, sets who is asking, and runs several steps inside it; we use it so that steps that belong together are all saved or all undone.
+- **Drizzle:** an ORM like Prisma, but you describe the tables in TypeScript instead of schema.prisma; we tried it so that we can compare it fairly with Prisma. Postgres enforces the same rules (RLS, unique, version check) with both.
+- **ADR (Architecture Decision Record):** a short note in the repo that says what we chose and why; we use it so that nobody has to guess the reason later.
+- **Express:** the library that turns "a request came in" into "run this function"; we use it so that we don't have to compare every method and path by hand.
+- **Route:** one rule: this method plus this path runs this function; we use it so that each request gets exactly one answer.
+- **Status code:** the number on every answer: 200 here it is, 400 fix your question, 404 that doesn't exist, 500 our code broke; we use it so that a program knows what happened without reading the text.
+- **Middleware:** a function that sees the request before the route does, and then calls next() or answers; we use it so that jobs every route needs are written only once.
+- **Error handler (Express):** the last middleware, with four arguments, that turns every error into a calm answer; we use it so that the caller never sees our internals, while the real error stays in our own logs.
+- **Front door (exports + index.ts):** the list of what other packages may use from a package; we use it so that the API can only reach the database through forParty() or withParty(), and never through the plain prisma client.
+- **Header:** a small extra fact (a name and a value) that travels with a request or an answer, next to the real content; we use it so that extra facts, such as the request ID, don't get mixed up with the data.
+- **Request ID:** a new number for every request, sent back in the X-Request-Id header and written in our logs; we use it so that we can find one failed request among thousands.
+- **Health route (/health):** a route that says whether the API and its database work: 200 = fine, 503 = I can't work right now, try again later; we use it so that Docker and other tools notice a problem before the users do.

@@ -2,7 +2,9 @@
     "extends": "../../tsconfig.base.json",
     "compilerOptions":{
         "rootDir": "src",
-        "outDir":"dist"
+        "outDir":"dist",
+         // The API runs in Node, so load the descriptions of Node's built-in tools (@types/node)
+        "types": ["node"]
     },
     "include":["src"]
 }

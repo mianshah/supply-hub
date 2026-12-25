@@ -1,5 +1,12 @@
 {
   "name": "@supply-hub/db",
+  "version": "0.0.0",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +15,8 @@
     "db:status": "prisma migrate status",
     "db:try": "tsx --env-file=../../.env scripts/try-client.ts",
     "db:receive": "tsx --env-file=../../.env scripts/try-receive.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build": "tsc"
   },
   "devDependencies": {
     "dotenv": "^18.0.10",

@@ -32,3 +32,6 @@ yarn.lock
 .vscode/
 # Generated Prisma Client: rebuilt by "prisma generate" from schema.prisma, so committing it would only cause conflicts
 packages/db/src/generated/
+
+# output from cluade chat like PDFs 
+Claude outputs

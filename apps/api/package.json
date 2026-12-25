@@ -3,10 +3,18 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
+    "dev": "tsx watch --env-file=../../.env src/server.ts",
     "build": "tsc"
   },
   "dependencies": {
-    "@supply-hub/contracts": "workspace:*"
+    "@supply-hub/contracts": "workspace:*",
+    "@supply-hub/db": "workspace:*",
+    "express": "^5.3.0"
   },
-  "type": "module"
+  "type": "module",
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16"
+  }
 }
