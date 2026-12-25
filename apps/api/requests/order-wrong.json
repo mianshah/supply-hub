@@ -1,0 +1,5 @@
+{
+  "supplierId": "fast-feet",
+  "expectedDelivery": "15/02/2027",
+  "lines": [{ "sku": "SHOE-42", "quantity": 0 }]
+}

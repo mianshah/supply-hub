@@ -42,3 +42,8 @@
 - **Header:** a small extra fact (a name and a value) that travels with a request or an answer, next to the real content; we use it so that extra facts, such as the request ID, don't get mixed up with the data.
 - **Request ID:** a new number for every request, sent back in the X-Request-Id header and written in our logs; we use it so that we can find one failed request among thousands.
 - **Health route (/health):** a route that says whether the API and its database work: 200 = fine, 503 = I can't work right now, try again later; we use it so that Docker and other tools notice a problem before the users do.
+- **Body:** the real content of a request, for example a new order; we use it so that a caller can send us data. It arrives as text, and express.json() turns it into req.body.
+- **validateBody (validation middleware):** our own function that makes a helper which checks the body against a Zod schema before the route runs; we use it so that a route only ever gets clean data. Wrong data gets a 400 with every wrong field.
+- **ApiError:** our own kind of error that also knows its status code; we use it so that any code can throw it and the error handler knows which answer to give.
+- **Problem Details (application/problem+json):** the internet standard for the shape of an error answer; we use it so that every error looks the same and other teams already know how to read it.
+- **409 Conflict:** the data is fine, but it clashes with something we already have, for example an order that exists; we use it so that the caller doesn't look for a mistake in their data.
