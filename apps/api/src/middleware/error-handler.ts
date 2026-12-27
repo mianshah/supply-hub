@@ -13,6 +13,13 @@ function toApiError(error: unknown): ApiError {
     return new ApiError(400, "The Payload is not valid JSON!");
   }
 
+  // express.json() has more reasons to refuse a body: too big (413), or an unknown text encoding (415).
+  // Its errors carry a status. 4xx = the caller must fix it, so a 500 ("our fault") would be wrong
+  const status = (error as { status?: number }).status;
+  if (status && status >= 400 && status < 500) {
+    return new ApiError(status, STATUS_CODES[status] ?? "Bad Request");
+  }
+
   // The data is fine, but we have it already. Not a 400, or the caller looks for a mistake in the data
   if (isDuplicate(error)) return new ApiError(409, "This already exists");
 
