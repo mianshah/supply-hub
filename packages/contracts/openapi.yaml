@@ -1,0 +1,87 @@
+# packages/contracts/openapi.yaml
+# What the Supply Hub API promises to everybody who uses it. Change this file BEFORE the code
+openapi: 3.1.1 # the version of the OpenAPI rules
+info: # facts about this API
+  title: Supply Hub API # the name on top of the docs page
+  version: 0.1.0 # the version of our promise. 0.x = still being built
+servers: # where to send the questions
+  - url: http://localhost:3000 # only our own PC for now
+security: [] # no login yet. That comes on Day 9
+paths: # every question you may ask. Type the first one under this line
+  /purchase-orders/{id}: # {id} = the caller fills this in
+    get: # only look, change nothing
+      summary: Get one purchase order # the short title on the docs page
+      operationId: getPurchaseOrder # a unique name for this question
+      parameters: # the blanks
+        - name: id # the same word as in {id} above
+          in: path # it stands in the address
+          required: true # without it we don't know which order
+          schema: # what the blank may contain
+            type: string # an id is text...
+            format: uuid # ...in this shape: 8-4-4-4-12 letters and digits
+      responses: # every answer the caller must be ready for
+        "200": # we found it
+          description: The purchase order
+          content:
+            application/json: # normal JSON
+              schema: # the shape is described once, at the end of the file
+                $ref: "#/components/schemas/PurchaseOrder"
+        "400": # for example the id "abc"
+          description: The id does not look like an id
+          content:
+            application/problem+json: # our shape for errors, from Day 5
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404": # we say the same in both cases, so nobody learns that it exists
+          description: It does not exist, or you may not see it
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+
+components: # shapes with a name, so we write each one only once
+  schemas:
+    PurchaseOrderLine: # one product on an order
+      type: object
+      required: [sku, quantity]
+      properties:
+        sku: { type: string, minLength: 1 } # the product code, for example SHOE-42
+        quantity: { type: integer, minimum: 1 } # an order for 0 shoes makes no sense
+    PurchaseOrder: # a complete order, as the API gives it back
+      type: object
+      required: # we always send all of these, so the reader never has to check
+        - id
+        - supplierId
+        - warehouseId
+        - status
+        - expectedDelivery
+        - createdAt
+        - lines
+      properties:
+        id: { type: string, format: uuid }
+        supplierId: { type: string, format: uuid } # who delivers
+        warehouseId: { type: string, format: uuid } # where the goods must go
+        status: # only these six words, the same as in our Zod schema
+          enum: [draft, submitted, confirmed, shipped, received, cancelled]
+        expectedDelivery: { type: string, format: date } # a day: 2027-02-01
+        createdAt: { type: string, format: date-time } # a moment: day and time
+        lines: # the list of products
+          type: array
+          items: # every item in the list looks like this
+            $ref: "#/components/schemas/PurchaseOrderLine"
+    Problem: # every error answer looks like this. See error-handler.ts
+      type: object
+      required: [status, title, detail, requestId]
+      properties:
+        status: { type: integer } # the status code again, now inside the answer
+        title: { type: string } # the name of the code: Not Found
+        detail: { type: string } # one sentence for the caller
+        requestId: { type: string } # to find this request in our logs
+        errors: # the wrong fields. Only a 400 for a body has them
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field: { type: string } # for example lines.0.quantity
+              message: { type: string } # what is wrong with it

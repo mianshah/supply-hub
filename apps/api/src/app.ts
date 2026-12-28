@@ -8,6 +8,8 @@ import {
   type CreatePurchaseOrder,
 } from "@supply-hub/contracts";
 import { errorHandler } from "./middleware/error-handler.js";
+import { party } from "./middleware/party.js";
+import { orderRoutes } from "./modules/orders/order-routes.js";
 
 export const app: Express = express();
 
@@ -32,6 +34,9 @@ app.get("/health", async (req, res) => {
     res.status(503).json({ status: "error", database: "down" });
   }
 });
+
+// Every order question needs a badge first, so party stands in front of the routes
+app.use("/purchase-orders", party, orderRoutes);
 
 // The check stands in front of the route, so wrong data never gets here. Saving comes on Day 6
 app.post(

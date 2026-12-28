@@ -3,7 +3,8 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "build": "tsc"
+    "build": "tsc",
+    "contract:check": "redocly lint openapi.yaml --extends minimal"
   },
   "type": "module",
   "dependencies": {
@@ -14,5 +15,8 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     }
+  },
+  "devDependencies": {
+    "@redocly/cli": "^2.99.0"
   }
 }
