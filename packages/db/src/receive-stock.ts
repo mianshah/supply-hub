@@ -3,6 +3,8 @@
 import { withParty } from "./for-party.js";
 // Prisma's error types, so we can recognise "this ticket already exists"
 import { Prisma } from "./generated/prisma/client.js";
+// Our own error, so the API can answer 409 instead of 500
+import { OrderChangedError } from "./errors.js";
 
 // What the caller must send
 type ReceiveInput = {
@@ -38,7 +40,7 @@ export async function receiveStock(input: ReceiveInput) {
         });
         // 0 rows is NOT an error in SQL, so we must check. Throwing undoes the ticket too
         if (count === 0) {
-          throw new Error(
+          throw new OrderChangedError(
             "This PO has changed or isn't shipped. Load it again.",
           );
         }

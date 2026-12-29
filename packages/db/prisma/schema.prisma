@@ -86,6 +86,7 @@ model PurchaseOrder {
   lines          PoLine[]
   receiptTickets ReceiptTicket[]
   statusChanges  PoStatusChange[]
+  shippingNotice ShippingNotice?
 
   @@index([supplierId]) // "POs of this supplier" + the Restrict check when deleting a supplier
   @@index([warehouseId]) // "POs arriving at this warehouse" + Restrict check
@@ -180,4 +181,21 @@ model PoStatusChange {
 
   @@index([purchaseOrderId]) // "show me the history of this order" stays fast
   @@map("po_status_history")
+}
+
+/// The message "your truck is on its way". One per order, because an order ships as a whole
+model ShippingNotice {
+  /// The order is the primary key, so a second notice for the same order is impossible
+  purchaseOrderId String   @id @map("purchase_order_id") @db.Uuid
+  carrier         String
+  trackingNumber  String   @map("tracking_number")
+  /// A day, not a moment: nobody knows the minute a truck arrives
+  expectedArrival DateTime @map("expected_arrival") @db.Date
+  /// When we heard about it. The database fills this in
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  /// Restrict: an order with a notice can't be deleted
+  purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+
+  @@map("shipping_notices")
 }

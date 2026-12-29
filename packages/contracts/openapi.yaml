@@ -7,7 +7,54 @@ info: # facts about this API
 servers: # where to send the questions
   - url: http://localhost:3000 # only our own PC for now
 security: [] # no login yet. That comes on Day 9
-paths: # every question you may ask. Type the first one under this line
+paths: # every question you may ask
+  /purchase-orders: # all orders together
+    get: # a list, newest first
+      summary: List purchase orders, one page at a time
+      operationId: listPurchaseOrders
+      parameters:
+        - name: limit # how many on one page
+          in: query # it stands behind the ? in the address
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - name: cursor # the nextCursor of the page before. Left out = start at the newest
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: One page. You only get the orders that you may see
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PurchaseOrderPage" }
+        "400": # for example limit=0
+          description: limit or cursor is not valid
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+    post: # a new order, always a draft
+      summary: Create a purchase order
+      operationId: createPurchaseOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreatePurchaseOrder" }
+      responses:
+        "201": # 201 = something new was saved
+          description: The new order
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PurchaseOrder" }
+        "400": # for example a product that does not exist
+          description: Some fields are not valid
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403": # the badge is not a planner
+          description: Only the planner can create an order
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+
   /purchase-orders/{id}: # {id} = the caller fills this in
     get: # only look, change nothing
       summary: Get one purchase order # the short title on the docs page
@@ -86,6 +133,94 @@ paths: # every question you may ask. Type the first one under this line
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
 
+  /purchase-orders/{id}/shipping-notice: # the message that the truck has left
+    post: # saves the notice AND moves the order to shipped
+      summary: Ship an order
+      operationId: shipPurchaseOrder
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ShippingNotice" }
+      responses:
+        "201": # 201 = something new was saved: the notice
+          description: The notice is saved and the order is shipped
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ShippingNotice" }
+        "400": # for example no tracking number
+          description: The id or the body is not valid
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403": # only the supplier ships
+          description: This step exists, but you may not take it
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "404": # the same answer in both cases, like GET
+          description: It does not exist, or you may not see it
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "409": # for example not confirmed yet, or already shipped
+          description: This step does not fit where the order is now
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+
+  /purchase-orders/{id}/receipt: # the goods are here
+    post: # moves the order to received AND adds the goods to the stock
+      summary: Receive an order
+      operationId: receivePurchaseOrder
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Receipt" }
+      responses:
+        "200": # the same code for a double click, because the goods are in stock both times
+          description: The goods are in stock
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, status, result]
+                properties:
+                  id: { type: string, format: uuid }
+                  status: { const: received }
+                  result: { enum: [received, already received] } # the second one = the same ticket again
+        "400": # for example no ticket
+          description: The id or the body is not valid
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403": # the badge is not a warehouse
+          description: Only the warehouse can receive an order
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "404": # the same answer in both cases
+          description: It does not exist, or you may not see it
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "409": # an old screen
+          description: The order has changed, or is not shipped. Load it again
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+
 components: # shapes with a name, so we write each one only once
   schemas:
     PurchaseOrderLine: # one product on an order
@@ -94,6 +229,13 @@ components: # shapes with a name, so we write each one only once
       properties:
         sku: { type: string, minLength: 1 } # the product code, for example SHOE-42
         quantity: { type: integer, minimum: 1 } # an order for 0 shoes makes no sense
+    ShippingNotice: # what the supplier tells us when the truck leaves
+      type: object
+      required: [carrier, trackingNumber, expectedArrival]
+      properties:
+        carrier: { type: string, minLength: 1 } # who drives, for example DHL
+        trackingNumber: { type: string, minLength: 1 } # to follow the truck
+        expectedArrival: { type: string, format: date } # a day: 2027-01-30
     PurchaseOrder: # a complete order, as the API gives it back
       type: object
       required: # we always send all of these, so the reader never has to check
@@ -104,6 +246,8 @@ components: # shapes with a name, so we write each one only once
         - expectedDelivery
         - createdAt
         - lines
+        - version
+        - shippingNotice
       properties:
         id: { type: string, format: uuid }
         supplierId: { type: string, format: uuid } # who delivers
@@ -116,14 +260,44 @@ components: # shapes with a name, so we write each one only once
           type: array
           items: # every item in the list looks like this
             $ref: "#/components/schemas/PurchaseOrderLine"
+        version: { type: integer, minimum: 1 } # goes up with every step. Send it back when you receive
+        shippingNotice: # null = the truck has not left yet
+          anyOf:
+            - $ref: "#/components/schemas/ShippingNotice"
+            - type: "null"
+    CreatePurchaseOrder: # what a planner may decide. The server fills in the rest
+      type: object
+      required: [supplierId, warehouseId, expectedDelivery, lines]
+      properties:
+        supplierId: { type: string, format: uuid }
+        warehouseId: { type: string, format: uuid }
+        expectedDelivery: { type: string, format: date }
+        lines:
+          type: array
+          minItems: 1 # an order without products makes no sense
+          items: { $ref: "#/components/schemas/PurchaseOrderLine" }
+    PurchaseOrderPage: # one page of the list
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/PurchaseOrder" }
+        nextCursor: { type: [string, "null"], format: uuid } # null = this was the last page
+    Receipt: # "the goods are here"
+      type: object
+      required: [version, ticket]
+      properties:
+        version: { type: integer, minimum: 1 } # the version on the screen of the worker
+        ticket: { type: string, format: uuid } # new for every click, the same for a retry
     ChangeStatus: # "please move this order from ... to ..."
       type: object
       required: [from, to]
       properties:
         from: # what the caller sees now
           enum: [draft, submitted, confirmed, shipped, received, cancelled]
-        to: # not "received": that also adds stock, so it gets its own route
-          enum: [submitted, confirmed, shipped, cancelled]
+        to: # not "shipped" and not "received": they do more work, so they have their own routes
+          enum: [submitted, confirmed, cancelled]
     Problem: # every error answer looks like this. See error-handler.ts
       type: object
       required: [status, title, detail, requestId]

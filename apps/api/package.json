@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "tsx watch --env-file=../../.env src/server.ts",
     "try:status": "tsx --env-file=../../.env scripts/try-status.ts",
+    "try:delivery": "tsx --env-file=../../.env scripts/try-delivery.ts",
+    "try:orders": "tsx --env-file=../../.env scripts/try-orders.ts",
     "build": "tsc"
   },
   "dependencies": {

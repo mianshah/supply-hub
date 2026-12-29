@@ -53,3 +53,7 @@
 - **Audit trail (po_status_history):** a table that only grows, with one row per step: who, when, from what, to what; we use it so that we can always find out how an order got where it is.
 - **403 Forbidden:** you may see it, but this step isn't yours; we use it so that the caller knows that trying again won't help. If you may not even see it, the answer is 404.
 - **USING and WITH CHECK (in an UPDATE policy):** USING looks at the row before the change, WITH CHECK at the row after it; we use both so that a supplier can only take its own steps. USING hides the row (0 rows), WITH CHECK gives an error.
+- **Shipping notice (ASN, advance shipping notice):** the message from the supplier that the truck has left, with carrier, tracking number and expected day; we use it so that the warehouse can plan people for that day.
+- **201 Created:** it worked, and something new was saved; we use it so that the caller can tell "saved" from "here it is" (200).
+- **Page and cursor:** we send a long list in small parts (pages), and the cursor is the id of the last order you already have; we use it so that nobody has to load everything at once, and no order gets lost when a new one comes in.
+- **Practice badge (X-Practice-Badge):** a header in which the caller just says who they are; we use it only on our own PC until the real login exists. Never put this on a real server.

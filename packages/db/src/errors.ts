@@ -8,3 +8,7 @@ export function isDuplicate(error: unknown): boolean {
     error.code === "P2002"
   );
 }
+
+// Our own kind of error: the order isn't where the caller thinks it is.
+// A class of its own, so that the API can tell it apart from a real crash
+export class OrderChangedError extends Error {}

@@ -1,5 +1,6 @@
 {
-  "supplierId": "01890a5d-ac96-774b-bcce-b302099a8057",
+  "supplierId": "11111111-1111-1111-1111-111111111111",
+  "warehouseId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
   "expectedDelivery": "2027-02-15",
   "lines": [{ "sku": "SHOE-42", "quantity": 10 }],
   "status": "received"

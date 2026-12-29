@@ -3,6 +3,7 @@ import type { ChangeStatus } from "@supply-hub/contracts";
 import { forParty, type Party } from "@supply-hub/db";
 import { ApiError } from "../src/api-error.js";
 import { changeStatus } from "../src/modules/orders/change-status.js";
+import { shipOrder } from "../src/modules/orders/ship-order.js";
 
 // The badges. The ids come from demo-data.sql
 const planner: Party = { type: "planner" };
@@ -40,7 +41,9 @@ await step("2 Planner   ", planner, "submitted", "confirmed");
 await step("3 Lace Works", laceWorks, "submitted", "confirmed");
 await step("4 Fast Feet ", fastFeet, "submitted", "confirmed");
 await step("5 Planner   ", planner, "submitted", "cancelled");
-await step("6 Fast Feet ", fastFeet, "confirmed", "shipped");
+// Shipping has its own function now, because it needs a notice
+await shipOrder(fastFeet, id, { carrier: "DHL", trackingNumber: "DHL-1", expectedArrival: "2027-01-30" });
+console.log("6 Fast Feet : confirmed -> shipped: done");
 await step("7 Planner   ", planner, "shipped", "cancelled");
 
 // Read the notebook of this order, oldest line first

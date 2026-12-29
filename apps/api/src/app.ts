@@ -1,15 +1,11 @@
 import express, { type Express } from "express";
 import { requestId } from "./middleware/request-id.js";
-import { validateBody } from "./middleware/validate-body.js";
 import { pingDatabase } from "@supply-hub/db";
 import { ApiError } from "./api-error.js";
-import {
-  CreatePurchaseOrderSchema,
-  type CreatePurchaseOrder,
-} from "@supply-hub/contracts";
 import { errorHandler } from "./middleware/error-handler.js";
 import { party } from "./middleware/party.js";
 import { orderRoutes } from "./modules/orders/order-routes.js";
+import { receiptRoutes } from "./modules/inventory/receipt-routes.js";
 
 export const app: Express = express();
 
@@ -35,18 +31,9 @@ app.get("/health", async (req, res) => {
   }
 });
 
-// Every order question needs a badge first, so party stands in front of the routes
-app.use("/purchase-orders", party, orderRoutes);
-
-// The check stands in front of the route, so wrong data never gets here. Saving comes on Day 6
-app.post(
-  "/purchase-orders",
-  validateBody(CreatePurchaseOrderSchema),
-  (req, res) => {
-    const order: CreatePurchaseOrder = req.body;
-    res.json({ received: order });
-  },
-);
+// Every order question needs a badge first, so party stands in front of the routes.
+// Receiving lives in Inventory, because it changes the stock. The address stays the same for the caller
+app.use("/purchase-orders", party, orderRoutes, receiptRoutes);
 
 // No route wanted this request, so it doesn't exist. Must stand below all routes
 app.use((req) => {
