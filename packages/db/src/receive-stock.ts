@@ -43,6 +43,17 @@ export async function receiveStock(input: ReceiveInput) {
           );
         }
 
+        // The line in the notebook: without it, the history would stop at "shipped"
+        await tx.poStatusChange.create({
+          data: {
+            purchaseOrderId, // which order
+            fromStatus: "shipped", // where the order was
+            toStatus: "received", // where it is now
+            partyType: "warehouse", // what kind of party receives goods?
+            partyId: warehouseId, // which one? Look at the values at the top of the function
+          },
+        });
+
         // STEP 3: which goods were on this order?
         const lines = await tx.poLine.findMany({ where: { purchaseOrderId } });
         // Add one new stock row per line. We never change old rows: the ledger is a history

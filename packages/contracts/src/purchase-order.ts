@@ -28,3 +28,15 @@ export const PurchaseOrderSchema = CreatePurchaseOrderSchema.extend({
   createdAt: z.iso.datetime(), // timestamp like "2027-01-11T09:30:00Z", set by the server
 });
 export type PurchaseOrder = z.infer<typeof PurchaseOrderSchema>;
+
+// INPUT: "please move this order from ... to ...". We reuse the six words, so they can't differ
+export const ChangeStatusSchema = z.object({
+  // What the caller sees now. If the order has moved on since then, we refuse
+  from: PurchaseOrderStatusSchema,
+  // exclude = all six words, except these two.
+  // "draft": no arrow goes back to it.
+  // "received": it also adds stock, so it gets its own route on Day 8
+  to: PurchaseOrderStatusSchema.exclude(["draft", "received"]),
+});
+// The TypeScript type, made from the schema, so we never write the shape twice
+export type ChangeStatus = z.infer<typeof ChangeStatusSchema>;

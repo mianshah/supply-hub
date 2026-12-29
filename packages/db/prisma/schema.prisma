@@ -81,10 +81,11 @@ model PurchaseOrder {
   createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   /// Restrict: a supplier that still has POs can't be deleted (never cascade on business records)
-  supplier       Supplier        @relation(fields: [supplierId], references: [id], onDelete: Restrict)
-  warehouse      Warehouse       @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  supplier       Supplier         @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  warehouse      Warehouse        @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
   lines          PoLine[]
   receiptTickets ReceiptTicket[]
+  statusChanges  PoStatusChange[]
 
   @@index([supplierId]) // "POs of this supplier" + the Restrict check when deleting a supplier
   @@index([warehouseId]) // "POs arriving at this warehouse" + Restrict check
@@ -148,4 +149,35 @@ model ReceiptTicket {
   /// The pair is the primary key, so it must be unique: this is what stops the repeat
   @@id([purchaseOrderId, ticket])
   @@map("receipt_tickets")
+}
+
+/// Who did something. The same three words as the badge in for-party.ts
+enum PartyType {
+  planner
+  supplier
+  warehouse
+
+  @@map("party_type")
+}
+
+/// One row = one step in the life of an order. Append-only: rows are added, never changed
+model PoStatusChange {
+  id              String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  /// Which order moved
+  purchaseOrderId String    @map("purchase_order_id") @db.Uuid
+  /// Empty (?) only for the first row: a new order comes from nowhere
+  fromStatus      PoStatus? @map("from_status")
+  toStatus        PoStatus  @map("to_status")
+  /// WHO, part 1: what kind of party
+  partyType       PartyType @map("party_type")
+  /// WHO, part 2: which one. Empty (?) for a planner, because planners have no id yet
+  partyId         String?   @map("party_id") @db.Uuid
+  /// WHEN: the database fills this in, so our code can't write a wrong time
+  changedAt       DateTime  @default(now()) @map("changed_at") @db.Timestamptz(6)
+
+  /// Restrict: an order with a history can't be deleted, or its history would be lost
+  purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+
+  @@index([purchaseOrderId]) // "show me the history of this order" stays fast
+  @@map("po_status_history")
 }

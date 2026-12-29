@@ -39,6 +39,53 @@ paths: # every question you may ask. Type the first one under this line
               schema:
                 $ref: "#/components/schemas/Problem"
 
+  /purchase-orders/{id}/status: # the status of one order
+    post: # moves the order one step
+      summary: Move an order to its next status
+      operationId: changePurchaseOrderStatus
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody: # what the caller must send
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangeStatus"
+      responses:
+        "200":
+          description: Done. This is the new status
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, status]
+                properties:
+                  id: { type: string, format: uuid }
+                  status: { type: string } # the same word as "to"
+        "400": # for example a word that isn't a status
+          description: The id or the body is not valid
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403": # the arrow belongs to somebody else
+          description: This step exists, but you may not take it
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "404": # the same answer in both cases, like GET
+          description: It does not exist, or you may not see it
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "409": # no such arrow, or somebody else was faster
+          description: This step does not fit where the order is now
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+
 components: # shapes with a name, so we write each one only once
   schemas:
     PurchaseOrderLine: # one product on an order
@@ -69,6 +116,14 @@ components: # shapes with a name, so we write each one only once
           type: array
           items: # every item in the list looks like this
             $ref: "#/components/schemas/PurchaseOrderLine"
+    ChangeStatus: # "please move this order from ... to ..."
+      type: object
+      required: [from, to]
+      properties:
+        from: # what the caller sees now
+          enum: [draft, submitted, confirmed, shipped, received, cancelled]
+        to: # not "received": that also adds stock, so it gets its own route
+          enum: [submitted, confirmed, shipped, cancelled]
     Problem: # every error answer looks like this. See error-handler.ts
       type: object
       required: [status, title, detail, requestId]

@@ -47,3 +47,9 @@
 - **ApiError:** our own kind of error that also knows its status code; we use it so that any code can throw it and the error handler knows which answer to give.
 - **Problem Details (application/problem+json):** the internet standard for the shape of an error answer; we use it so that every error looks the same and other teams already know how to read it.
 - **409 Conflict:** the data is fine, but it clashes with something we already have, for example an order that exists; we use it so that the caller doesn't look for a mistake in their data.
+- **State machine:** a list of all statuses plus one table with the steps that are allowed; we use it so that every illegal step is refused in one place, instead of in many separate ifs.
+- **Record and Partial:** TypeScript for "a table with a line for every word" (Record) and "not every word has to be there" (Partial); we use them so that TypeScript tells us when a status is missing from the table.
+- **Spec, plan, tasks (Spec Kit):** what we want and why, then how we build it, then the small steps in order; we use them so that we agree on the rules before there is any code.
+- **Audit trail (po_status_history):** a table that only grows, with one row per step: who, when, from what, to what; we use it so that we can always find out how an order got where it is.
+- **403 Forbidden:** you may see it, but this step isn't yours; we use it so that the caller knows that trying again won't help. If you may not even see it, the answer is 404.
+- **USING and WITH CHECK (in an UPDATE policy):** USING looks at the row before the change, WITH CHECK at the row after it; we use both so that a supplier can only take its own steps. USING hides the row (0 rows), WITH CHECK gives an error.
