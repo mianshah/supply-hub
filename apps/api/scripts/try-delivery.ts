@@ -1,8 +1,9 @@
-// Sends real requests to our API, each one with a different badge
+// Sends real requests to our API, each one with the token of a different user
 import { once } from "node:events";
 import type { AddressInfo } from "node:net";
 import { forParty } from "@supply-hub/db";
 import { app } from "../src/app.js";
+import { login } from "./login.js";
 
 // Start the API on any free port, so it doesn't matter if "pnpm dev" is running too
 const server = app.listen(0);
@@ -25,7 +26,7 @@ const { id } = await planner.purchaseOrder.create({
 async function send(name: string, badge: string, path: string, body: object) {
   const answer = await fetch(`${address}/purchase-orders/${id}/${path}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-Practice-Badge": badge },
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${await login(badge)}` },
     body: JSON.stringify(body),
   });
   const json = await answer.json();
@@ -66,7 +67,7 @@ async function berlinStock() {
 
 // The worker opens the order on the screen. This is where the version comes from
 const screen = await (
-  await fetch(`${address}/purchase-orders/${id}`, { headers: { "X-Practice-Badge": "berlin" } })
+  await fetch(`${address}/purchase-orders/${id}`, { headers: { Authorization: `Bearer ${await login("berlin")}` } })
 ).json();
 console.log("The screen shows     :", screen.status, "| version", screen.version, "|", screen.shippingNotice?.trackingNumber);
 console.log("Stock before         :", await berlinStock());

@@ -56,4 +56,14 @@
 - **Shipping notice (ASN, advance shipping notice):** the message from the supplier that the truck has left, with carrier, tracking number and expected day; we use it so that the warehouse can plan people for that day.
 - **201 Created:** it worked, and something new was saved; we use it so that the caller can tell "saved" from "here it is" (200).
 - **Page and cursor:** we send a long list in small parts (pages), and the cursor is the id of the last order you already have; we use it so that nobody has to load everything at once, and no order gets lost when a new one comes in.
-- **Practice badge (X-Practice-Badge):** a header in which the caller just says who they are; we use it only on our own PC until the real login exists. Never put this on a real server.
+- **Keycloak:** the program that knows our users, checks passwords and makes tokens; we use it so that no password ever comes near our API.
+- **Realm:** a closed world in Keycloak with its own users, programs and login rules; we use one for Supply Hub so that nothing mixes with other apps.
+- **Client (Keycloak):** a program that may ask for tokens, never a person; we use it so that Keycloak knows which app is asking.
+- **Token (JWT, JSON Web Token):** a text with a header, facts and a seal that you show with every request; we use it so that nobody has to send a password each time. Everybody can read it, so it never holds a secret.
+- **Claim:** one fact inside a token, for example party_type; we use it so that the API knows who is asking and for which company.
+- **Mapper:** a rule in Keycloak that copies a fact from the account into the token; we use it so that party_type and party_id reach our API.
+- **Signature (the seal), secret key and public key:** the secret key makes the seal, the public key only checks it; we use them so that nobody can change a token without us noticing.
+- **Audience (aud):** the program a token is made for; we check it so that a token for another app doesn't open our orders.
+- **jose and JWKS (JSON Web Key Set):** the library that checks tokens, and the address where Keycloak shows its public keys; we use them so that we check every token ourselves, without calling Keycloak each time.
+- **OAuth 2.0 and OIDC (OpenID Connect):** the rules for getting and using tokens, plus the part that says who logged in; we use them so that we can change the login tool without inventing our own rules.
+- **401 Unauthorized:** we don't know who you are: no token, a wrong one, or one that has ended; we use it so that the caller knows that logging in again helps. 403 = we know you, but you may not do this.

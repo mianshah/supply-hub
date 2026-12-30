@@ -42,6 +42,8 @@ export function errorHandler(
 
   // Only our own problems: write the real error in our window, with the number in front so we can find it
   if (answer.status >= 500) console.error(res.locals.requestId, error);
+  // The standard asks for this next to a 401: it tells the caller to send a Bearer token
+  if (answer.status === 401) res.set("WWW-Authenticate", "Bearer");
   // problem+json is the standard shape for errors, so other teams already know how to read it
   res.status(answer.status).type("application/problem+json").json({
     status: answer.status,

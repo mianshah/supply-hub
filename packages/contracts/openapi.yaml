@@ -6,7 +6,8 @@ info: # facts about this API
   version: 0.1.0 # the version of our promise. 0.x = still being built
 servers: # where to send the questions
   - url: http://localhost:3000 # only our own PC for now
-security: [] # no login yet. That comes on Day 9
+security: # every question needs a token. No token, or a wrong one = 401
+  - keycloak: []
 paths: # every question you may ask
   /purchase-orders: # all orders together
     get: # a list, newest first
@@ -20,6 +21,7 @@ paths: # every question you may ask
           in: query
           schema: { type: string, format: uuid }
       responses:
+        "401": { $ref: "#/components/responses/NotLoggedIn" }
         "200":
           description: One page. You only get the orders that you may see
           content:
@@ -39,6 +41,7 @@ paths: # every question you may ask
           application/json:
             schema: { $ref: "#/components/schemas/CreatePurchaseOrder" }
       responses:
+        "401": { $ref: "#/components/responses/NotLoggedIn" }
         "201": # 201 = something new was saved
           description: The new order
           content:
@@ -67,6 +70,7 @@ paths: # every question you may ask
             type: string # an id is text...
             format: uuid # ...in this shape: 8-4-4-4-12 letters and digits
       responses: # every answer the caller must be ready for
+        "401": { $ref: "#/components/responses/NotLoggedIn" }
         "200": # we found it
           description: The purchase order
           content:
@@ -102,6 +106,7 @@ paths: # every question you may ask
             schema:
               $ref: "#/components/schemas/ChangeStatus"
       responses:
+        "401": { $ref: "#/components/responses/NotLoggedIn" }
         "200":
           description: Done. This is the new status
           content:
@@ -148,6 +153,7 @@ paths: # every question you may ask
           application/json:
             schema: { $ref: "#/components/schemas/ShippingNotice" }
       responses:
+        "401": { $ref: "#/components/responses/NotLoggedIn" }
         "201": # 201 = something new was saved: the notice
           description: The notice is saved and the order is shipped
           content:
@@ -189,6 +195,7 @@ paths: # every question you may ask
           application/json:
             schema: { $ref: "#/components/schemas/Receipt" }
       responses:
+        "401": { $ref: "#/components/responses/NotLoggedIn" }
         "200": # the same code for a double click, because the goods are in stock both times
           description: The goods are in stock
           content:
@@ -222,6 +229,17 @@ paths: # every question you may ask
               schema: { $ref: "#/components/schemas/Problem" }
 
 components: # shapes with a name, so we write each one only once
+  securitySchemes: # how you prove who you are
+    keycloak:
+      type: http
+      scheme: bearer # the header is "Authorization: Bearer <token>"
+      bearerFormat: JWT
+  responses: # answers that every question can give
+    NotLoggedIn:
+      description: No token, or a token that is not valid any more
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
   schemas:
     PurchaseOrderLine: # one product on an order
       type: object

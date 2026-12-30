@@ -26,6 +26,26 @@ services:
       retries: 10 # after 10 failed checks in a row, marke the container unhealthy
     # Restart after a crash or a PC reboot, but not after you stop it yourself.
     restart: unless-stopped
+  # The login. Knows the users, checks passwords and makes the tokens
+  keycloak:
+    # The same version as in this morning's sandbox
+    image: quay.io/keycloak/keycloak:26.8.4
+    container_name: supply-hub-keycloak
+    # start-dev = only for our PC. --import-realm = build the realm from our file
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      # ${...} = Compose takes the value from .env. ":?" = stop with this message if it's missing
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?missing in .env}
+      # Keycloak puts this into the realm file, so no password stands in Git
+      PRACTICE_USER_PASSWORD: ${PRACTICE_USER_PASSWORD:?missing in .env}
+    ports:
+      # 127.0.0.1 = only this PC can reach it
+      - "127.0.0.1:8080:8080"
+    volumes:
+      # Our folder, visible inside the container. ro = read only, so Keycloak can't change our file
+      - ./keycloak:/opt/keycloak/data/import:ro
+    restart: unless-stopped
 
 # Named volumes are declared here so Compose creates them once and resues them.
 volumes:

@@ -3,17 +3,18 @@ import { once } from "node:events";
 import type { AddressInfo } from "node:net";
 import { forParty } from "@supply-hub/db";
 import { app } from "../src/app.js";
+import { login } from "./login.js";
 
 // Start the API on any free port, so it doesn't matter if "pnpm dev" is running too
 const server = app.listen(0);
 await once(server, "listening");
 const address = `http://localhost:${(server.address() as AddressInfo).port}/purchase-orders`;
 
-// Sends one request with a badge. No body = we only want to read
+// Sends one request with the token of this user. No body = we only want to read
 async function ask(badge: string, path: string, body?: object) {
   const answer = await fetch(address + path, {
     method: body ? "POST" : "GET",
-    headers: { "Content-Type": "application/json", "X-Practice-Badge": badge },
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${await login(badge)}` },
     body: body && JSON.stringify(body),
   });
   return { code: answer.status, json: await answer.json() };
