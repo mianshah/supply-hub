@@ -67,3 +67,10 @@
 - **jose and JWKS (JSON Web Key Set):** the library that checks tokens, and the address where Keycloak shows its public keys; we use them so that we check every token ourselves, without calling Keycloak each time.
 - **OAuth 2.0 and OIDC (OpenID Connect):** the rules for getting and using tokens, plus the part that says who logged in; we use them so that we can change the login tool without inventing our own rules.
 - **401 Unauthorized:** we don't know who you are: no token, a wrong one, or one that has ended; we use it so that the caller knows that logging in again helps. 403 = we know you, but you may not do this.
+- **Role:** a word that says what kind of user somebody is; we use it so that each job is open only to the people who do it. In Supply Hub the role is party_type: planner, supplier or warehouse.
+- **requireRole():** our own helper in front of a route that lets only some roles in (else 403); we use it so that the role is checked before the body, and everybody can see in the route who may use it.
+- **Access token:** the token that is shown to our API with every request; it lives only 5 minutes, so that a stolen one is soon useless.
+- **Refresh token:** a second token that is shown only to Keycloak to get a new access token; we use it so that nobody has to type a password every 5 minutes.
+- **Refresh-token rotation:** each refresh token works only once, and a used one that comes back ends the session; we use it so that a thief with a copy can't stay logged in.
+- **Session (Keycloak):** Keycloak's own note that somebody is logged in; when it ends, no refresh token works any more, but an access token still works until its end time.
+- **Hash (the fingerprint):** a short value calculated from a text, always different for another text; we use it so that a small change in a token is noticed.

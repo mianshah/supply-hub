@@ -15,6 +15,7 @@ import { changeStatus } from "./change-status.js"; // the step, plus the line in
 import { createOrder } from "./create-order.js"; // the order, its lines and the first history line
 import { readOrderId } from "./order-id.js"; // "abc" is not an id: 400
 import { shipOrder } from "./ship-order.js"; // the step, plus the notice
+import { requireRole } from "../../middleware/require-role.js"; // who may use a route
 
 // A small group of routes. app.ts puts "/purchase-orders" in front of every path in here
 export const orderRoutes: Router = Router();
@@ -35,7 +36,11 @@ type OrderRow = {
   expectedDelivery: Date; // Prisma gives us a Date, but JSON only knows text
   createdAt: Date;
   lines: { quantity: number; product: { sku: string } }[]; // [] = a list
-  shippingNotice: { carrier: string; trackingNumber: string; expectedArrival: Date } | null;
+  shippingNotice: {
+    carrier: string;
+    trackingNumber: string;
+    expectedArrival: Date;
+  } | null;
 };
 
 // "2027-02-01T00:00:00.000Z" becomes "2027-02-01": the contract promises a day, without a time
@@ -79,7 +84,8 @@ async function readOrder(badge: Party, id: string): Promise<PurchaseOrder> {
 orderRoutes.get("/", async (req, res) => {
   // The address is input too, so we check it like a body
   const query = ListOrdersSchema.safeParse(req.query);
-  if (!query.success) throw new ApiError(400, "limit must be 1 to 100, and cursor must be an id");
+  if (!query.success)
+    throw new ApiError(400, "limit must be 1 to 100, and cursor must be an id");
   const { limit, cursor } = query.data;
   const badge: Party = res.locals.party; // the guards show each party only its own orders
 
@@ -103,13 +109,19 @@ orderRoutes.get("/", async (req, res) => {
   res.json(page);
 });
 
-// POST /purchase-orders = a new order
-orderRoutes.post("/", validateBody(CreatePurchaseOrderSchema), async (req, res) => {
-  const badge: Party = res.locals.party; // who is asking? party.ts put it there
-  const id = await createOrder(badge, req.body);
-  // Read it back, so the caller sees what the database filled in: id, status, version
-  res.status(201).json(await readOrder(badge, id)); // 201 = something new was saved
-});
+// The ROLE guard stands BEFORE the VALIDATION body check: whoever may not come in
+// doesn't need to hear which fields are missing
+orderRoutes.post(
+  "/",
+  requireRole("planner"),
+  validateBody(CreatePurchaseOrderSchema),
+  async (req, res) => {
+    const badge: Party = res.locals.party; // who is asking? party.ts put it there
+    const id = await createOrder(badge, req.body);
+    // Read it back, so the caller sees what the database filled in: id, status, version
+    res.status(201).json(await readOrder(badge, id)); // 201 = something new was saved
+  },
+);
 
 // GET /purchase-orders/:id = one order
 orderRoutes.get("/:id", async (req, res) => {
@@ -119,17 +131,26 @@ orderRoutes.get("/:id", async (req, res) => {
 
 // POST /purchase-orders/:id/status = move one order one step.
 // validateBody stands in front, so "from" and "to" are real status words in here
-orderRoutes.post("/:id/status", validateBody(ChangeStatusSchema), async (req, res) => {
-  const id = readOrderId(req.params.id);
-  // await, or we would answer before the work is done
-  await changeStatus(res.locals.party, id, req.body);
-  res.json({ id, status: req.body.to }); // tell the caller where the order is now
-});
+orderRoutes.post(
+  "/:id/status",
+  validateBody(ChangeStatusSchema),
+  async (req, res) => {
+    const id = readOrderId(req.params.id);
+    // await, or we would answer before the work is done
+    await changeStatus(res.locals.party, id, req.body);
+    res.json({ id, status: req.body.to }); // tell the caller where the order is now
+  },
+);
 
 // POST /purchase-orders/:id/shipping-notice = the truck has left
-orderRoutes.post("/:id/shipping-notice", validateBody(ShippingNoticeSchema), async (req, res) => {
-  const id = readOrderId(req.params.id);
-  await shipOrder(res.locals.party, id, req.body);
-  // 201 = something new was saved. We send back what we saved
-  res.status(201).json(req.body);
-});
+orderRoutes.post(
+  "/:id/shipping-notice",
+  requireRole("supplier"),
+  validateBody(ShippingNoticeSchema),
+  async (req, res) => {
+    const id = readOrderId(req.params.id);
+    await shipOrder(res.locals.party, id, req.body);
+    // 201 = something new was saved. We send back what we saved
+    res.status(201).json(req.body);
+  },
+);

@@ -8,6 +8,7 @@
     "try:login": "tsx --env-file=../../.env scripts/try-login.ts",
     "try:delivery": "tsx --env-file=../../.env scripts/try-delivery.ts",
     "try:orders": "tsx --env-file=../../.env scripts/try-orders.ts",
+    "try:roles": "tsx --env-file=../../.env scripts/try-roles.ts",
     "build": "tsc"
   },
   "dependencies": {
