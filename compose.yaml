@@ -46,6 +46,25 @@ services:
       # Our folder, visible inside the container. ro = read only, so Keycloak can't change our file
       - ./keycloak:/opt/keycloak/data/import:ro
     restart: unless-stopped
+    # The gate. Requests from outside go through it first
+  kong:
+    # The newest free version, the same as in this afternoon's sandbox
+    image: kong:3.9.5
+    container_name: supply-hub-kong
+    environment:
+      # No database for Kong. All its rules are in our file, so they are in Git too
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /kong/kong.yml
+      # Print every request, so that "docker compose logs kong" can show it
+      KONG_PROXY_ACCESS_LOG: /dev/stdout
+      KONG_PROXY_ERROR_LOG: /dev/stderr
+    ports:
+      # Only 8000. We don't open 8001, because that's Kong's admin port
+      - "127.0.0.1:8000:8000"
+    volumes:
+      # Our folder, visible inside the container. ro = Kong may only read it
+      - ./kong:/kong:ro
+    restart: unless-stopped
 
 # Named volumes are declared here so Compose creates them once and resues them.
 volumes:

@@ -1,0 +1,42 @@
+# kong.yml: the rules of our gate. Kong reads this file only when it starts
+_format_version: "3.0" # the version of this file format. Kong refuses a file without it
+
+services:
+  # The app behind the gate
+  - name: supply-hub-api
+    # Your PC, seen from inside the container.
+    # BLANK 1: the port of our API (look into apps/api/src/server.ts)
+    url: http://host.docker.internal:3000
+    routes:
+      # Only the addresses in this list get in. /health isn't here, so nobody outside can ask it
+      - name: purchase-orders
+        paths:
+          # BLANK 2: the address that all our order routes begin with (look into app.ts)
+          - /purchase-orders
+        # Pass on the whole address. Otherwise Kong cuts the beginning off
+        strip_path: false
+
+# Jobs that Kong does for every request
+plugins:
+  # The number stickers
+  - name: correlation-id
+    config:
+      # BLANK 3: our API already sends its number in a header. Kong uses the same one.
+      # What is it called? (look into request-id.ts)
+      header_name: X-Request-Id
+      # A long random number, new for each request
+      generator: uuid
+      # Put the number on the answer too, so that the caller can tell us
+      echo_downstream: true
+
+  # YOUR TURN: the helper who counts (rate-limiting).
+  # Like in the sandbox, but 60 visits a minute instead of 3
+  # The helper who counts
+  - name: rate-limiting
+    config:
+      # Here we want to hit the limit after 60 requests
+      minute: 60
+      # Count for each caller by their IP address, so one busy caller doesn't block the others
+      limit_by: ip
+      # Kong keeps the count in its own memory. Enough for one Kong, not for several
+      policy: local

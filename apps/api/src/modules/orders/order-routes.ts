@@ -141,7 +141,7 @@ orderRoutes.post(
     res.json({ id, status: req.body.to }); // tell the caller where the order is now
   },
 );
-
+// Only the supplier has the goods, so only they can say that they have left
 // POST /purchase-orders/:id/shipping-notice = the truck has left
 orderRoutes.post(
   "/:id/shipping-notice",

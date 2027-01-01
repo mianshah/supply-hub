@@ -5,7 +5,7 @@ info: # facts about this API
   title: Supply Hub API # the name on top of the docs page
   version: 0.1.0 # the version of our promise. 0.x = still being built
 servers: # where to send the questions
-  - url: http://localhost:3000 # only our own PC for now
+  - url: http://localhost:8000 # only our own PC for now
 security: # every question needs a token. No token, or a wrong one = 401
   - keycloak: []
 paths: # every question you may ask

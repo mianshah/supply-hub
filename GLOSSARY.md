@@ -74,3 +74,13 @@
 - **Refresh-token rotation:** each refresh token works only once, and a used one that comes back ends the session; we use it so that a thief with a copy can't stay logged in.
 - **Session (Keycloak):** Keycloak's own note that somebody is logged in; when it ends, no refresh token works any more, but an access token still works until its end time.
 - **Hash (the fingerprint):** a short value calculated from a text, always different for another text; we use it so that a small change in a token is noticed.
+- **API gateway (Kong):** a program in front of our API that every request from outside goes through first; we use it so that jobs such as counting and numbering are done once, in one place.
+- **Kong service and Kong route:** the service is the app behind the gate, the route says which addresses may go there; we use them so that only /purchase-orders can be reached from outside.
+- **Plugin (Kong):** a ready-made job that we switch on in kong.yml; we use it so that we write settings instead of code.
+- **Rate limit and 429 Too Many Requests:** each caller may come only so many times a minute, and then gets a 429; we use it so that one broken or bad program can't keep our API busy.
+- **Correlation ID (X-Request-Id):** one number that travels with a request from the gate to the log and back to the caller; we use it so that we find all lines of one visit.
+- **Structured log:** log lines with the same named parts, written as JSON; we use them so that a program can search them, for example all lines with status 500.
+- **Origin:** protocol + name + port of a page, for example http://localhost:5500; the browser uses it to decide whether a page is a stranger to our API.
+- **CORS (Cross-Origin Resource Sharing):** a note on our answer that says which other origin may read it; the request still reaches the API without it, the browser only hides the answer from the page.
+- **Security headers (Helmet):** safety rules for the browser on every answer; we use Helmet so that we can't forget one.
+- **OWASP:** a group that writes free lists of common security mistakes; we use its API list so that we check all ten points, not only the ones we remember.
